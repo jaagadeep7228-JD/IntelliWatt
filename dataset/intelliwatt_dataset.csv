@@ -1,0 +1,11 @@
+prompt,completion
+"What is industrial energy management?","Industrial energy management is the process of monitoring, controlling, and reducing energy consumption in industries."
+"What is power factor?","Power factor is the ratio of real power to apparent power. It indicates how effectively electrical power is being used."
+"What is an energy audit?","An energy audit is a systematic examination of energy consumption to identify opportunities for energy savings."
+"What is a variable frequency drive?","A variable frequency drive controls AC motor speed by changing the frequency and voltage supplied to the motor."
+"What is energy efficiency?","Energy efficiency means using less energy to perform the same task or produce the same output."
+"What is active power?","Active power is the useful electrical power consumed by equipment to perform work. Its unit is watt (W)."
+"What is apparent power?","Apparent power is the product of RMS voltage and RMS current in an AC circuit. Its unit is volt-ampere (VA)."
+"What is reactive power?","Reactive power is the power exchanged between the source and reactive components such as inductors and capacitors. Its unit is VAR."
+"Why is power factor improvement important?","Improving power factor can reduce current, lower electrical losses, and improve the capacity available in an electrical system."
+"What is an induction motor?","An induction motor is an AC motor in which current is induced in the rotor by the magnetic field produced by the stator."
