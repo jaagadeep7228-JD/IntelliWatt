@@ -20,7 +20,7 @@ df = df[
 ]
 
 # Save cleaned dataset
-df.to_csv("../dataset/industrial_energy_qa_cleaned.csv", index=False)
+df.to_csv("dataset/industrial_energy_qa_cleaned.csv", index=False)
 
 print("Dataset cleaning completed!")
 print("Final number of records:", len(df))
