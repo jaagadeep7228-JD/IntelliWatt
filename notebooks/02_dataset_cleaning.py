@@ -2,7 +2,7 @@
 import pandas as pd
 
 # Load generated dataset
-df = pd.read_csv("../dataset/industrial_energy_qa.csv")
+df = pd.read_csv("dataset/industrial_energy_qa.csv")
 
 # Remove rows with missing questions or answers
 df = df.dropna(subset=["enhanced_prompt", "enhanced_completion"])
