@@ -1,0 +1,6 @@
+
+gradio==6.30.0
+sentence-transformers
+scikit-learn
+numpy
+pandas
