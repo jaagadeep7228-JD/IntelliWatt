@@ -1,41 +1,40 @@
 
 import os
-import numpy as np
 import pandas as pd
 import gradio as gr
-from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
 import calculator
 
-# Load knowledge base
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
 CSV_PATH = os.path.join(BASE_DIR, "IntelliWatt_Knowledge_Base.csv")
-EMBEDDINGS_PATH = os.path.join(BASE_DIR, "IntelliWatt_Embeddings.npy")
 
+# Load knowledge base
 knowledge_df = pd.read_csv(CSV_PATH)
-knowledge_embeddings = np.load(EMBEDDINGS_PATH)
 
-# Load embedding model
-model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+# Lightweight TF-IDF retrieval
+vectorizer = TfidfVectorizer(
+    ngram_range=(1, 2),
+    max_features=30000,
+    stop_words="english",
+    sublinear_tf=True
+)
 
-# Verify data
-if len(knowledge_df) != len(knowledge_embeddings):
-    raise ValueError("Knowledge base and embeddings do not match.")
+question_vectors = vectorizer.fit_transform(
+    knowledge_df["enhanced_prompt"].astype(str)
+)
 
-if knowledge_embeddings.shape[1] != 384:
-    raise ValueError("Unexpected embedding dimensions.")
-
-print("INTELLIWATT HYBRID SYSTEM LOADED")
+print("INTELLIWATT LIGHTWEIGHT HYBRID SYSTEM LOADED")
 print("Knowledge records:", len(knowledge_df))
-print("Embedding shape:", knowledge_embeddings.shape)
+print("TF-IDF features:", len(vectorizer.get_feature_names_out()))
 
 
 def retrieve_knowledge(question):
-    query_embedding = model.encode([question])
-    scores = cosine_similarity(query_embedding, knowledge_embeddings)[0]
+    query_vector = vectorizer.transform([question])
+    scores = cosine_similarity(query_vector, question_vectors)[0]
 
-    best_index = int(np.argmax(scores))
+    best_index = int(scores.argmax())
     confidence = float(scores[best_index])
 
     answer = knowledge_df.iloc[best_index]["enhanced_completion"]
@@ -48,30 +47,29 @@ def intelliwatt_answer(question):
     if not question or not question.strip():
         return "Please enter an electrical engineering question."
 
-    # First: Try the calculation engine
+    # First: Calculation engine
     calculation = calculator.calculate(question)
 
     if calculation is not None:
         return "### Calculation Result\n\n" + calculation
 
-    # Second: Use knowledge retrieval
+    # Second: Knowledge retrieval
     answer, confidence, matched_question = retrieve_knowledge(question)
 
-    if confidence < 0.65:
+    if confidence < 0.15:
         return (
             "I could not find a sufficiently reliable answer "
             "in the knowledge base.\n\n"
-            f"Retrieval confidence: {confidence:.4f}"
+            f"TF-IDF match score: {confidence:.4f}"
         )
 
     return (
         f"{answer}\n\n"
-        f"**Retrieval confidence:** {confidence:.4f}\n\n"
+        f"**TF-IDF match score:** {confidence:.4f}\n\n"
         f"**Matched question:** {matched_question}"
     )
 
 
-# Create Gradio interface
 demo = gr.Interface(
     fn=intelliwatt_answer,
     inputs=gr.Textbox(
